@@ -1,0 +1,502 @@
+[
+  {
+    "version": 1,
+    "name": "HNSW-exact.hypervec",
+    "sha256": "21eb748ca0a804a2512039782a44a8a6be04384afed71c44186989882eec96e4"
+  },
+  {
+    "version": 1,
+    "name": "HNSW-exact.bin",
+    "sha256": "bcfbd4cea70216874cc009988b8a11fa95ccbadeaee775c9b2fab6e69602272c"
+  },
+  {
+    "version": 1,
+    "name": "VAMANA-int8.hypervec",
+    "sha256": "3ce3f6cda6c0dd64d3165c5ec3edbaf1d0e3550f85a07592294e169ab2f92afd"
+  },
+  {
+    "version": 1,
+    "name": "VAMANA-int8.bin",
+    "sha256": "06aa9a3df9e8ad77b03bd779e34db7b8887bfc47fc43c9937bf237ee668e9c4a"
+  },
+  {
+    "version": 1,
+    "name": "CAGRA-pca.hypervec",
+    "sha256": "83963f2429068b1d51eabc2f03c88fb54cbf4909b2141d0d6d4823d796a1166f"
+  },
+  {
+    "version": 1,
+    "name": "CAGRA-pca.bin",
+    "sha256": "656778992ce18eace07f421d2bf70d3b5c1713c8927124b8d23c8e8943d48a40"
+  },
+  {
+    "version": 1,
+    "name": "NSG-local.hypervec",
+    "sha256": "1f717ed4c4756c1eed83ee8ecdf73cea21557bdf0f7bc17a70a4928b31ff687e"
+  },
+  {
+    "version": 1,
+    "name": "NSG-local.bin",
+    "sha256": "ab6359bbb4e870e4cb7d44c7c438285926790d2c925849655043141561c19463"
+  },
+  {
+    "version": 1,
+    "name": "NSSG-local.hypervec",
+    "sha256": "e224ead644c71dd11daa5c34000dba879e3eaabc5102621fd89484da1cd9d82c"
+  },
+  {
+    "version": 1,
+    "name": "NSSG-local.bin",
+    "sha256": "ab6359bbb4e870e4cb7d44c7c438285926790d2c925849655043141561c19463"
+  },
+  {
+    "version": 1,
+    "name": "VAMANA-pq.hypervec",
+    "sha256": "239d43c8139eea13d29db2888de36dc66c3135a20d03a8fb724062d16fbc4b6f"
+  },
+  {
+    "version": 1,
+    "name": "VAMANA-pq.bin",
+    "sha256": "44c6faf4fbcb0e68243e6e53085ba678ae8023758f2fd94e02fbf56b7918b8ad"
+  },
+  {
+    "version": 1,
+    "name": "NSG-exact.hypervec",
+    "sha256": "ea2965ba30de8d6381be616d410a8d07159a765fb39590e0d3451dfbae22d0a7"
+  },
+  {
+    "version": 1,
+    "name": "NSG-exact.bin",
+    "sha256": "3b9da3c1e1dcc750e1e984e63d0b78c7c051c35402c7165c009744a4295d97ce"
+  },
+  {
+    "version": 1,
+    "name": "HNSW-local.hypervec",
+    "sha256": "4d5bb9bba95c97d59b08253b0e009377da6d056337efb725f7010601c49dded2"
+  },
+  {
+    "version": 1,
+    "name": "HNSW-local.bin",
+    "sha256": "ab6359bbb4e870e4cb7d44c7c438285926790d2c925849655043141561c19463"
+  },
+  {
+    "version": 1,
+    "name": "NSSG-pca.hypervec",
+    "sha256": "112e64ebd76280e4ada20693da1c564880e68c74d0f9cb11f1544ab461c78b5f"
+  },
+  {
+    "version": 1,
+    "name": "NSSG-pca.bin",
+    "sha256": "656778992ce18eace07f421d2bf70d3b5c1713c8927124b8d23c8e8943d48a40"
+  },
+  {
+    "version": 1,
+    "name": "HNSW-int8.hypervec",
+    "sha256": "9956bdf0c0ada2cf3d36f99cd7d5173e18f03313474956d02357071a235474de"
+  },
+  {
+    "version": 1,
+    "name": "HNSW-int8.bin",
+    "sha256": "06aa9a3df9e8ad77b03bd779e34db7b8887bfc47fc43c9937bf237ee668e9c4a"
+  },
+  {
+    "version": 1,
+    "name": "CAGRA-local.hypervec",
+    "sha256": "0c011e1ea82028979e3732acb1b83a694613db7384dca9cf313d03027eebef1b"
+  },
+  {
+    "version": 1,
+    "name": "CAGRA-local.bin",
+    "sha256": "ab6359bbb4e870e4cb7d44c7c438285926790d2c925849655043141561c19463"
+  },
+  {
+    "version": 1,
+    "name": "VAMANA-pca.hypervec",
+    "sha256": "5bc06e1daa31182f788f4a0782c2014145f5f22126c9f183b244639c89e81e5b"
+  },
+  {
+    "version": 1,
+    "name": "VAMANA-pca.bin",
+    "sha256": "656778992ce18eace07f421d2bf70d3b5c1713c8927124b8d23c8e8943d48a40"
+  },
+  {
+    "version": 1,
+    "name": "NSG-pq.hypervec",
+    "sha256": "64864be19dac71533ababba634bef64d002f2a809ca03a9ff3792c1f5b92c305"
+  },
+  {
+    "version": 1,
+    "name": "NSG-pq.bin",
+    "sha256": "44c6faf4fbcb0e68243e6e53085ba678ae8023758f2fd94e02fbf56b7918b8ad"
+  },
+  {
+    "version": 1,
+    "name": "CAGRA-pq.hypervec",
+    "sha256": "c48dd6a66d07724056bb7df9e931f84e3d9a6e875d8821aada654c7f990f8561"
+  },
+  {
+    "version": 1,
+    "name": "CAGRA-pq.bin",
+    "sha256": "44c6faf4fbcb0e68243e6e53085ba678ae8023758f2fd94e02fbf56b7918b8ad"
+  },
+  {
+    "version": 1,
+    "name": "CAGRA-exact.hypervec",
+    "sha256": "62928376a3f786384554207279e1764bc9a5d7ac4c5fa02d123d6560658f8619"
+  },
+  {
+    "version": 1,
+    "name": "CAGRA-exact.bin",
+    "sha256": "3b9da3c1e1dcc750e1e984e63d0b78c7c051c35402c7165c009744a4295d97ce"
+  },
+  {
+    "version": 1,
+    "name": "VAMANA-local.hypervec",
+    "sha256": "f4c83a75531e55b8bbecd429ecbff7ef3a2c1d83832fb03238349b0b42b6b1f2"
+  },
+  {
+    "version": 1,
+    "name": "VAMANA-local.bin",
+    "sha256": "ab6359bbb4e870e4cb7d44c7c438285926790d2c925849655043141561c19463"
+  },
+  {
+    "version": 1,
+    "name": "HNSW-pq.hypervec",
+    "sha256": "1a4c0b13c627a8559653d6e950848c77dfc06eff2dbfb022580508c380a57f8d"
+  },
+  {
+    "version": 1,
+    "name": "HNSW-pq.bin",
+    "sha256": "44c6faf4fbcb0e68243e6e53085ba678ae8023758f2fd94e02fbf56b7918b8ad"
+  },
+  {
+    "version": 1,
+    "name": "NSSG-pq.hypervec",
+    "sha256": "8621ce6a5971cdb9cc0b22b49d31f569a6606d30785109eb04938680442e11cb"
+  },
+  {
+    "version": 1,
+    "name": "NSSG-pq.bin",
+    "sha256": "44c6faf4fbcb0e68243e6e53085ba678ae8023758f2fd94e02fbf56b7918b8ad"
+  },
+  {
+    "version": 1,
+    "name": "VAMANA-exact.hypervec",
+    "sha256": "62586aab86d4e4179fcb9908d1156d16df51c5cb1c4a6cbad626ec6de3b5ebdf"
+  },
+  {
+    "version": 1,
+    "name": "VAMANA-exact.bin",
+    "sha256": "3b9da3c1e1dcc750e1e984e63d0b78c7c051c35402c7165c009744a4295d97ce"
+  },
+  {
+    "version": 1,
+    "name": "NSSG-exact.hypervec",
+    "sha256": "3cc9c2018a1aa1d2b44d368613f885984f317dc17b976e1193f2f4fbd2a67b6c"
+  },
+  {
+    "version": 1,
+    "name": "NSSG-exact.bin",
+    "sha256": "3b9da3c1e1dcc750e1e984e63d0b78c7c051c35402c7165c009744a4295d97ce"
+  },
+  {
+    "version": 1,
+    "name": "NSSG-int8.hypervec",
+    "sha256": "a2a5e03318401fc6f490190ce48e53ae67f16e10ffa8be6ccd4fa59dbe26a2a7"
+  },
+  {
+    "version": 1,
+    "name": "NSSG-int8.bin",
+    "sha256": "06aa9a3df9e8ad77b03bd779e34db7b8887bfc47fc43c9937bf237ee668e9c4a"
+  },
+  {
+    "version": 1,
+    "name": "HNSW-pca.hypervec",
+    "sha256": "a2b3bae2bb545cc081c07c51000de50d8b5976607f895af26146e8a13add0861"
+  },
+  {
+    "version": 1,
+    "name": "HNSW-pca.bin",
+    "sha256": "656778992ce18eace07f421d2bf70d3b5c1713c8927124b8d23c8e8943d48a40"
+  },
+  {
+    "version": 1,
+    "name": "NSG-pca.hypervec",
+    "sha256": "d8d3dcb07f7e0e02d24a0d985826449717b4b8a430573cc5950766a24ca8884b"
+  },
+  {
+    "version": 1,
+    "name": "NSG-pca.bin",
+    "sha256": "656778992ce18eace07f421d2bf70d3b5c1713c8927124b8d23c8e8943d48a40"
+  },
+  {
+    "version": 1,
+    "name": "CAGRA-int8.hypervec",
+    "sha256": "4305f989d864e1b1df3d6cd2e686fc14440d34f558adb1a373859acce1cc297e"
+  },
+  {
+    "version": 1,
+    "name": "CAGRA-int8.bin",
+    "sha256": "06aa9a3df9e8ad77b03bd779e34db7b8887bfc47fc43c9937bf237ee668e9c4a"
+  },
+  {
+    "version": 1,
+    "name": "NSG-int8.hypervec",
+    "sha256": "8b1c342b97ca932f1eb1a4a5005238476d58eebc49367ccfe295525bf4ad682b"
+  },
+  {
+    "version": 1,
+    "name": "NSG-int8.bin",
+    "sha256": "06aa9a3df9e8ad77b03bd779e34db7b8887bfc47fc43c9937bf237ee668e9c4a"
+  },
+  {
+    "version": 2,
+    "name": "VAMANA-int8.hypervec",
+    "sha256": "18a21975b252b9be302ffadb45df5fc25831827eeb4456a7394a84a23612881b"
+  },
+  {
+    "version": 2,
+    "name": "VAMANA-int8.bin",
+    "sha256": "70b095add148ce1b36d360433ec0a3ddbd09525b6b4d316204c9eafe7e1bddfd"
+  },
+  {
+    "version": 2,
+    "name": "CAGRA-pca.hypervec",
+    "sha256": "a0a609f8c24c2af39dfbd352991acfa80284e1ddb99f25c6656333416ece3277"
+  },
+  {
+    "version": 2,
+    "name": "CAGRA-pca.bin",
+    "sha256": "d0abeccc41c25de5541cfb2fd01c7d1d81282cde7f37ee3c9262917ab374d0ef"
+  },
+  {
+    "version": 2,
+    "name": "NSG-local.hypervec",
+    "sha256": "65b2ccaf5923425a9cf8015d65652d555bfb73a7d8c137d376af7b4423af0298"
+  },
+  {
+    "version": 2,
+    "name": "NSG-local.bin",
+    "sha256": "9aae1acb920ceb725dc58363669da9b231151de26a2cd5e9524504d2bf6addf1"
+  },
+  {
+    "version": 2,
+    "name": "NSSG-local.hypervec",
+    "sha256": "cd5e97f4e29dd93fcc35e26bd9f6ef443fc453b9bc3d7213d35239c6adc0b0e3"
+  },
+  {
+    "version": 2,
+    "name": "NSSG-local.bin",
+    "sha256": "9aae1acb920ceb725dc58363669da9b231151de26a2cd5e9524504d2bf6addf1"
+  },
+  {
+    "version": 2,
+    "name": "VAMANA-pq.hypervec",
+    "sha256": "b02e89389355cf96d57519508c6e4fd3f023fa4ee379486175bbc4238cf61a07"
+  },
+  {
+    "version": 2,
+    "name": "VAMANA-pq.bin",
+    "sha256": "96cfb44000f8e2b7377fc9058948c403144f8e20b74e5f241db678a8f5a54c93"
+  },
+  {
+    "version": 2,
+    "name": "NSG-exact.hypervec",
+    "sha256": "8e396989eca7ca0680df3c236aa90edd44ced88b9198525a920b8f6d76de8840"
+  },
+  {
+    "version": 2,
+    "name": "NSG-exact.bin",
+    "sha256": "876e4ab055056017dc98376bf33a3b3edfb90034dce86e652c13b3481cb9e236"
+  },
+  {
+    "version": 2,
+    "name": "HNSW-local.hypervec",
+    "sha256": "9c6b33536afeeb88aacd71320f1d42cff47414f0bd1a7c9ec228655fde3b9467"
+  },
+  {
+    "version": 2,
+    "name": "HNSW-local.bin",
+    "sha256": "9aae1acb920ceb725dc58363669da9b231151de26a2cd5e9524504d2bf6addf1"
+  },
+  {
+    "version": 2,
+    "name": "NSSG-pca.hypervec",
+    "sha256": "76adce8564d8d87c418ad15aabd05d7f0f92f2126133c4daa537db67b5efbe07"
+  },
+  {
+    "version": 2,
+    "name": "NSSG-pca.bin",
+    "sha256": "d0abeccc41c25de5541cfb2fd01c7d1d81282cde7f37ee3c9262917ab374d0ef"
+  },
+  {
+    "version": 2,
+    "name": "HNSW-int8.hypervec",
+    "sha256": "952ec179216e90b7e595d8bce233e5d88aa42f8da5a8f145a8e4571026b15b6d"
+  },
+  {
+    "version": 2,
+    "name": "HNSW-int8.bin",
+    "sha256": "70b095add148ce1b36d360433ec0a3ddbd09525b6b4d316204c9eafe7e1bddfd"
+  },
+  {
+    "version": 2,
+    "name": "CAGRA-local.hypervec",
+    "sha256": "d8e94bf31c1b540749d2a563523267740597dfb0e43c2139ac54625b560d6708"
+  },
+  {
+    "version": 2,
+    "name": "CAGRA-local.bin",
+    "sha256": "9aae1acb920ceb725dc58363669da9b231151de26a2cd5e9524504d2bf6addf1"
+  },
+  {
+    "version": 2,
+    "name": "VAMANA-pca.hypervec",
+    "sha256": "5d87b789eeecdd8bb9ed05946d1be449344e33457a35f6f4c14dd484ed9cde99"
+  },
+  {
+    "version": 2,
+    "name": "VAMANA-pca.bin",
+    "sha256": "d0abeccc41c25de5541cfb2fd01c7d1d81282cde7f37ee3c9262917ab374d0ef"
+  },
+  {
+    "version": 2,
+    "name": "NSG-pq.hypervec",
+    "sha256": "c6f1436146e66c3d3f73b8cc92cf2e917fe769a8aa70a3aca2891f8ed07a900e"
+  },
+  {
+    "version": 2,
+    "name": "NSG-pq.bin",
+    "sha256": "96cfb44000f8e2b7377fc9058948c403144f8e20b74e5f241db678a8f5a54c93"
+  },
+  {
+    "version": 2,
+    "name": "HNSW-exact.hypervec",
+    "sha256": "c148a4f90f57165dcad324dfc446126f0608a939b2eb5cfd93066afe82757a8e"
+  },
+  {
+    "version": 2,
+    "name": "HNSW-exact.bin",
+    "sha256": "50fa50ed57930a2cc5dda53d2368e0a3e2ef842d8ff93625bf328b23d475b2d5"
+  },
+  {
+    "version": 2,
+    "name": "CAGRA-pq.hypervec",
+    "sha256": "75f31fe1a9c1316b6e63f9525309fd05014ffeb0487871dc1c593a1a6098f907"
+  },
+  {
+    "version": 2,
+    "name": "CAGRA-pq.bin",
+    "sha256": "96cfb44000f8e2b7377fc9058948c403144f8e20b74e5f241db678a8f5a54c93"
+  },
+  {
+    "version": 2,
+    "name": "CAGRA-exact.hypervec",
+    "sha256": "04e0d1a5e851385e792d33707f7170824ed396669a4bfaf7ced1f299e68fe9c2"
+  },
+  {
+    "version": 2,
+    "name": "CAGRA-exact.bin",
+    "sha256": "876e4ab055056017dc98376bf33a3b3edfb90034dce86e652c13b3481cb9e236"
+  },
+  {
+    "version": 2,
+    "name": "VAMANA-local.hypervec",
+    "sha256": "025dd4697f03e0ca1b009eafe05afa13f08fce085e12271cb5c4b18dae424a06"
+  },
+  {
+    "version": 2,
+    "name": "VAMANA-local.bin",
+    "sha256": "9aae1acb920ceb725dc58363669da9b231151de26a2cd5e9524504d2bf6addf1"
+  },
+  {
+    "version": 2,
+    "name": "HNSW-pq.hypervec",
+    "sha256": "97760ba9d370c109d45b765bb08c093299259eba980f8e147472be1dcf22652f"
+  },
+  {
+    "version": 2,
+    "name": "HNSW-pq.bin",
+    "sha256": "96cfb44000f8e2b7377fc9058948c403144f8e20b74e5f241db678a8f5a54c93"
+  },
+  {
+    "version": 2,
+    "name": "NSSG-pq.hypervec",
+    "sha256": "806d397be0cf1ca2fcd8b7b43e455c7565367de5c91089e4cf56eee38491592c"
+  },
+  {
+    "version": 2,
+    "name": "NSSG-pq.bin",
+    "sha256": "96cfb44000f8e2b7377fc9058948c403144f8e20b74e5f241db678a8f5a54c93"
+  },
+  {
+    "version": 2,
+    "name": "VAMANA-exact.hypervec",
+    "sha256": "458b84fe422470db44d7a32b7bfa396b4fada520c6f07e5f1b94fec1e26b51d5"
+  },
+  {
+    "version": 2,
+    "name": "VAMANA-exact.bin",
+    "sha256": "876e4ab055056017dc98376bf33a3b3edfb90034dce86e652c13b3481cb9e236"
+  },
+  {
+    "version": 2,
+    "name": "NSSG-exact.hypervec",
+    "sha256": "1d5f99063125fdfb3b843553bcef64199490a6fad7a5abda143044db499b8090"
+  },
+  {
+    "version": 2,
+    "name": "NSSG-exact.bin",
+    "sha256": "876e4ab055056017dc98376bf33a3b3edfb90034dce86e652c13b3481cb9e236"
+  },
+  {
+    "version": 2,
+    "name": "NSSG-int8.hypervec",
+    "sha256": "879916fa45b6e2b30c2757952e33b3783e7bfc196310bd82fc1ca2e22038b182"
+  },
+  {
+    "version": 2,
+    "name": "NSSG-int8.bin",
+    "sha256": "70b095add148ce1b36d360433ec0a3ddbd09525b6b4d316204c9eafe7e1bddfd"
+  },
+  {
+    "version": 2,
+    "name": "HNSW-pca.hypervec",
+    "sha256": "ea55e939d1f43e14c8ab4d93469b896722340633e4fadc4f4e06fac04abaad49"
+  },
+  {
+    "version": 2,
+    "name": "HNSW-pca.bin",
+    "sha256": "d0abeccc41c25de5541cfb2fd01c7d1d81282cde7f37ee3c9262917ab374d0ef"
+  },
+  {
+    "version": 2,
+    "name": "NSG-pca.hypervec",
+    "sha256": "d4d7476e9dd8179972c39843611827b51b14a43745e526c75e39b87a90f44153"
+  },
+  {
+    "version": 2,
+    "name": "NSG-pca.bin",
+    "sha256": "d0abeccc41c25de5541cfb2fd01c7d1d81282cde7f37ee3c9262917ab374d0ef"
+  },
+  {
+    "version": 2,
+    "name": "CAGRA-int8.hypervec",
+    "sha256": "76d233ab3d186bd286b5669d60448337e1057f15b08e26b695b4a7d22f38b486"
+  },
+  {
+    "version": 2,
+    "name": "CAGRA-int8.bin",
+    "sha256": "70b095add148ce1b36d360433ec0a3ddbd09525b6b4d316204c9eafe7e1bddfd"
+  },
+  {
+    "version": 2,
+    "name": "NSG-int8.hypervec",
+    "sha256": "8fe7827beaf786c3b32dd8949709cc684441b7076fecbc8555c98f70144b4b55"
+  },
+  {
+    "version": 2,
+    "name": "NSG-int8.bin",
+    "sha256": "70b095add148ce1b36d360433ec0a3ddbd09525b6b4d316204c9eafe7e1bddfd"
+  }
+]

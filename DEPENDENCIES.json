@@ -1,0 +1,13 @@
+{
+  "hypervector": {
+    "repository": "https://github.com/AndSoAway/hypervector",
+    "commit": "236f8c5e831fb02dd0de9bff0755971c1de2f0d4",
+    "source_changes_required": false,
+    "license": "MulanPSL-2.0"
+  },
+  "android_reference_math": {
+    "source": "https://www.netlib.org/clapack/clapack-3.2.1-CMAKE.tgz",
+    "integer_abi": "LP64 API with 32-bit Fortran INTEGER",
+    "note": "Android reference BLAS/LAPACK dependency; compatible LP64 implementations may be supplied by the application."
+  }
+}

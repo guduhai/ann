@@ -7,3 +7,25 @@ __pycache__/
 CAGRA/results/
 CAGRA/logs/
 ann_quantization/prepared/
+
+# Local deployment workspace and legacy generated bundles
+artifacts/
+dist/
+integration/results/
+integration/fixtures-hidden/
+integration/fixtures-dynamic-hidden/
+integration/sdk/
+integration/sdk-hardware/
+integration/sdk-external*/
+integration/backups/
+integration/latest*.txt
+integration/*manifest*.json
+integration/*sha256*.json
+integration/*upload*.json
+integration/hvx/build/
+integration/hvx/baseline/
+integration/hvx/previous/
+integration/pi-gpu/build/
+integration/pi-gpu/deps/
+integration/pi-gpu/packages/
+integration/pi-gpu/previous/

@@ -1,0 +1,9 @@
+#include "AEEStdDef.idl"
+#include "remote.idl"
+const string IDL_VERSION = "1.0.0";
+interface edge_hvx : remote_handle64 {
+ long probe(rout long arch, rout long hvx_units, rout long checksum);
+ long load(in sequence<float> base, rout unsigned long long usec);
+ long distance(in sequence<float> queries, in sequence<long> ids, in long mode, in long repeats, rout sequence<float> result, rout unsigned long long usec);
+ long stream(in sequence<float> queries, in sequence<float> candidates, in long mode, rout sequence<float> result, rout unsigned long long usec);
+};

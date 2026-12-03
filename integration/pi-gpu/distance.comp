@@ -1,0 +1,17 @@
+#version 450
+layout(local_size_x=64) in;
+layout(set=0,binding=0,std430) readonly buffer Base {float x[];};
+layout(set=0,binding=1,std430) readonly buffer Query {float q[];};
+layout(set=0,binding=2,std430) writeonly buffer Output {float out_distance[];};
+layout(push_constant) uniform Parameters {uint n;uint nq;uint dim;uint stride;} pc;
+void main(){
+ uint i=gl_GlobalInvocationID.x,j=gl_GlobalInvocationID.y;
+ if(i>=pc.n||j>=pc.nq)return;
+ vec4 acc=vec4(0);
+ for(uint d=0;d<pc.dim;d+=4){
+  uint a=i*pc.dim+d,b=j*pc.dim+d;
+  vec4 z=vec4(x[d*pc.stride+i],x[(d+1)*pc.stride+i],x[(d+2)*pc.stride+i],x[(d+3)*pc.stride+i])-vec4(q[b],q[b+1],q[b+2],q[b+3]);
+  acc+=z*z;
+ }
+ out_distance[j*pc.n+i]=acc.x+acc.y+acc.z+acc.w;
+}

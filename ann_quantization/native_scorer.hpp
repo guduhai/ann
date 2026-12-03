@@ -128,7 +128,10 @@ class Scorer {
 
     float score(uint32_t id) const {
         if (id >= count_ || !query_) throw std::runtime_error("Invalid score request");
-        const uint8_t *code = payload_ + static_cast<size_t>(id) * stride_;
+        return score_code(payload_ + static_cast<size_t>(id) * stride_);
+    }
+
+    float score_code(const uint8_t *code) const {
         float distance = 0;
         if (kind_ == "int8") {
             const float *scales = reinterpret_cast<const float *>(scale_->data());

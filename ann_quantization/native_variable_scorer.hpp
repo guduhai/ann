@@ -1,4 +1,5 @@
 #pragma once
+#include "hardware_distance.hpp"
 
 // Same ADC/PCA formulas as native_scorer.hpp, with an explicit code size.
 // Reuses the existing read-only mmap utilities; no original vectors are loaded.
@@ -62,14 +63,13 @@ class VariableScorer {
 
     float score(uint32_t id) const {
         if (id >= count_ || !ready_) throw std::runtime_error("Invalid score request");
-        const uint8_t *code = payload_ + static_cast<size_t>(id) * stride_;
+        return score_code(payload_ + static_cast<size_t>(id) * stride_);
+    }
+
+    float score_code(const uint8_t *code) const {
         float distance = 0;
         if (kind_ == "pca") {
-            const float *values = reinterpret_cast<const float *>(code);
-            for (uint32_t j = 0; j < size_; ++j) {
-                float diff = values[j] - projected_[j];
-                distance += diff * diff;
-            }
+            distance = edge::hardware::l2(code,projected_.data(),size_);
         } else {
             for (uint32_t sub = 0; sub < size_; ++sub)
                 distance += lookup_[sub * 256 + code[sub]];

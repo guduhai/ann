@@ -15,6 +15,9 @@ class SearchScorer {
     void prepare(const float* q) {
         if (fixed_) fixed_->prepare(q); else variable_->prepare(q);
     }
+    float score_code(const uint8_t* code) const {
+        return fixed_ ? fixed_->score_code(code) : variable_->score_code(code);
+    }
     float score(uint32_t id) const {
         return fixed_ ? fixed_->score(id) : variable_->score(id);
     }

@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.24)
+project(ann_edge_android LANGUAGES CXX)
+if(NOT ANDROID)
+ message(FATAL_ERROR "Configure using Android NDK toolchain")
+endif()
+add_subdirectory(.. adapter)

@@ -1,0 +1,6 @@
+build/
+results/
+sdk/
+*.log
+latest_results.txt
+__pycache__/

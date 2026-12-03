@@ -1,0 +1,13 @@
+
+if(NOT EDGE_ANDROID_MATH_ROOT)
+ message(FATAL_ERROR "Set EDGE_ANDROID_MATH_ROOT to built CLAPACK/F2C library directory")
+endif()
+set(LAPACK_LIBRARIES "")
+foreach(name IN ITEMS liblapack.a libblas.a libf2c.a)
+ if(NOT EXISTS "${EDGE_ANDROID_MATH_ROOT}/${name}")
+  message(FATAL_ERROR "Missing Android math library: ${name}")
+ endif()
+ list(APPEND LAPACK_LIBRARIES "${EDGE_ANDROID_MATH_ROOT}/${name}")
+endforeach()
+list(APPEND LAPACK_LIBRARIES m)
+set(LAPACK_FOUND TRUE)
