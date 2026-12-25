@@ -28,13 +28,13 @@ std::vector<int64_t>DynamicIndex::labels()const {
 }
 std::vector<int64_t>DynamicIndex::add(uint64_t n,const float*x,const int64_t*ids){
  std::lock_guard lock(mutex_);writable();if(!n)return {};
- if(!x||n>SIZE_MAX/128/sizeof(float))throw std::invalid_argument("invalid add input");
+ if(!x||n>SIZE_MAX/c_.dimension/sizeof(float))throw std::invalid_argument("invalid add input");
  if(n>c_.max_delta_bytes/record_bytes()-delta_.size())throw std::length_error("delta capacity reached; rebuild or reset before adding more");
  if(!ids&&n>uint64_t(INT64_MAX-next_id_))throw std::overflow_error("ID space exhausted");
  std::map<int64_t,Record> pending;std::vector<int64_t> assigned;assigned.reserve(n);int64_t next=next_id_;
  for(uint64_t i=0;i<n;++i){int64_t id=ids?ids[i]:next++;
   if(id<0||id==INT64_MAX||base_contains(id)||delta_.count(id)||pending.count(id))throw std::invalid_argument("duplicate, reserved, or invalid ID");
-  Record r;std::copy_n(x+i*128,128,r.raw.begin());r.code=codec_.encode(r.raw.data());pending.emplace(id,std::move(r));assigned.push_back(id);if(ids)next=std::max(next,id+1);
+  Record r;const float* row=x+i*c_.dimension;r.raw.assign(row,row+c_.dimension);r.code=codec_.encode(r.raw.data());pending.emplace(id,std::move(r));assigned.push_back(id);if(ids)next=std::max(next,id+1);
  }
  // Persist a whole batch before publishing any changes or acknowledging success.
  std::vector<uint8_t> logged;
@@ -79,9 +79,9 @@ void DynamicIndex::restore(const std::vector<uint8_t>&bytes,bool journal_metadat
  if(removed>(bytes.size()-r.at)/8)throw std::runtime_error("short tombstones");
  std::vector<uint8_t> deleted(base_ids_.size());int64_t previous=-1;
  for(uint64_t i=0;i<removed;++i){auto id=r.read<int64_t>();auto it=std::lower_bound(base_ids_.begin(),base_ids_.end(),id);if(id<=previous||it==base_ids_.end()||*it!=id)throw std::runtime_error("invalid tombstone");deleted[it-base_ids_.begin()]=1;previous=id;}
- if(count>(bytes.size()-r.at)/521||bytes.size()-r.at!=count*521+(journal_metadata?24:0))throw std::runtime_error("invalid delta state length");
+ if(count>(bytes.size()-r.at)/snapshot_row_bytes()||bytes.size()-r.at!=count*snapshot_row_bytes()+(journal_metadata?24:0))throw std::runtime_error("invalid delta state length");
  std::map<int64_t,Record> pending;uint64_t live=cleared?0:base_ids_.size()-removed;int64_t minimum_next=cleared?0:base_ids_.back()+1;
- for(uint64_t i=0;i<count;++i){auto id=r.read<int64_t>();auto flag=r.read<uint8_t>();if(id<0||id==INT64_MAX||flag>1||(!cleared&&base_contains(id))||pending.count(id))throw std::runtime_error("invalid delta ID");Record row;row.deleted=flag;for(auto&v:row.raw)v=r.read<float>();row.code=codec_.encode(row.raw.data());pending.emplace(id,std::move(row));live+=!flag;minimum_next=std::max(minimum_next,id+1);}
+ for(uint64_t i=0;i<count;++i){auto id=r.read<int64_t>();auto flag=r.read<uint8_t>();if(id<0||id==INT64_MAX||flag>1||(!cleared&&base_contains(id))||pending.count(id))throw std::runtime_error("invalid delta ID");Record row;row.raw.resize(c_.dimension);row.deleted=flag;for(auto&v:row.raw)v=r.read<float>();row.code=codec_.encode(row.raw.data());pending.emplace(id,std::move(row));live+=!flag;minimum_next=std::max(minimum_next,id+1);}
  JournalId identity{};uint64_t seq=0;if(journal_metadata){for(auto&v:identity)v=r.read<uint8_t>();seq=r.read<uint64_t>();if(identity==JournalId{}&&seq)throw std::runtime_error("invalid checkpoint lineage");}
  if(next<minimum_next)throw std::runtime_error("invalid next ID");
  journal_id_=identity;applied_seq_=seq;
@@ -114,7 +114,18 @@ void DynamicIndex::attach_log(const std::string&path,uint64_t limit){
   replaying_=true;
   log->replay(applied_seq_,[&](uint32_t op,uint64_t seq,const std::vector<uint8_t>&payload){
    Reader r{payload};
-   if(op==UpdateLog::Insert){auto n=r.read<uint64_t>();if(n>(payload.size()-r.at)/520||payload.size()-r.at!=n*520||!n)throw std::runtime_error("invalid WAL insertion");std::vector<int64_t>ids(n);std::vector<float>x(n*128);for(uint64_t i=0;i<n;++i){ids[i]=r.read<int64_t>();for(int j=0;j<128;++j)x[i*128+j]=r.read<float>();}add(n,x.data(),ids.data());}
+   if(op==UpdateLog::Insert){
+    auto n=r.read<uint64_t>();
+    if(!n||n>(payload.size()-r.at)/insert_bytes()||payload.size()-r.at!=n*insert_bytes())
+     throw std::runtime_error("invalid WAL insertion");
+    std::vector<int64_t>ids(n);
+    std::vector<float>x(n*c_.dimension);
+    for(uint64_t i=0;i<n;++i){
+     ids[i]=r.read<int64_t>();
+     for(uint32_t j=0;j<c_.dimension;++j)x[i*c_.dimension+j]=r.read<float>();
+    }
+    add(n,x.data(),ids.data());
+   }
    else if(op==UpdateLog::Erase){auto n=r.read<uint64_t>();if(n>(payload.size()-r.at)/8||payload.size()-r.at!=n*8||!n)throw std::runtime_error("invalid WAL deletion");std::vector<int64_t>ids(n);for(auto&id:ids)id=r.read<int64_t>();std::sort(ids.begin(),ids.end());if(std::adjacent_find(ids.begin(),ids.end())!=ids.end())throw std::runtime_error("duplicate WAL deletion ID");if(remove([&](int64_t id){return std::binary_search(ids.begin(),ids.end(),id);})!=n)throw std::runtime_error("WAL delete does not match state");}
    else {if(!payload.empty())throw std::runtime_error("invalid WAL reset");clear();}
    applied_seq_=seq;

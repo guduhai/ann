@@ -23,8 +23,8 @@ from ann_quantization.codecs import make_codec, load_codec, save_codec
 def fvecs(path):
     with path.open('rb') as stream:
         dimension = struct.unpack('<I', stream.read(4))[0]
-    if dimension not in (96, 128) or path.stat().st_size % ((dimension+1)*4):
-        raise ValueError('Expected complete 96/128-D fvecs')
+    if not 1 <= dimension <= 65536 or path.stat().st_size % ((dimension+1)*4):
+        raise ValueError('Expected complete fvecs')
     records = np.memmap(path, dtype='<f4', mode='r').reshape(-1, dimension+1)
     if not np.all(records.view('<u4')[:, 0] == dimension):
         raise ValueError('Inconsistent fvecs dimensions')
@@ -53,9 +53,12 @@ def prepare(base_path, method, output, model_source=None, reference_hnsw=None, c
     else:
         options = {}
         if method == 'pq':
-            options['subspaces'] = code_size or (48 if dimension == 96 else 64)
+            m = code_size if code_size is not None else (dimension // 2 if dimension % 2 == 0 else 0)
+            if m <= 0 or dimension % m:
+                raise ValueError('Specify a positive --code-size dividing dimension')
+            options['subspaces'] = m
         if method == 'pca':
-            options['components'] = code_size or 80
+            options['components'] = code_size if code_size is not None else min(80, dimension)
         codec = make_codec(method, dimension, **options)
         samples = min(n, 100000 if method == 'int8' else 20000 if method == 'local' else 10000)
         vectors = base

@@ -7,10 +7,11 @@ class SearchScorer {
     std::unique_ptr<VariableScorer> variable_;
  public:
     SearchScorer(const std::string& kind, const std::string& codes,
-                 const std::string& model, uint32_t count, uint32_t size) {
+                 const std::string& model, uint32_t count, uint32_t size,
+                 uint32_t dimension = default_dimension) {
         if (kind == "int8" || kind == "local")
-            fixed_ = std::make_unique<Scorer>(kind, codes, model, count);
-        else variable_ = std::make_unique<VariableScorer>(kind, codes, model, count, size);
+            fixed_ = std::make_unique<Scorer>(kind, codes, model, count, dimension);
+        else variable_ = std::make_unique<VariableScorer>(kind, codes, model, count, size, dimension);
     }
     void prepare(const float* q) {
         if (fixed_) fixed_->prepare(q); else variable_->prepare(q);

@@ -36,7 +36,7 @@ def build_commands(runtime, data, output, params, count):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--data', required=True, help='96/128D fvecs 或 EGF32001 底库')
+    parser.add_argument('--data', required=True, help='fvecs 或 EGF32001 底库')
     parser.add_argument('--output', required=True, help='尚不存在的输出目录')
     parser.add_argument('--config', type=Path, default=ROOT / 'build_parameters.json')
     parser.add_argument('--vectors', type=int, default=0, help='0=全部，否则使用前 N 条')

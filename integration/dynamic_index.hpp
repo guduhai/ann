@@ -2,12 +2,12 @@
 #include "edge_index.hpp"
 #include "vector_codec.hpp"
 #include "update_log.hpp"
-#include <array>
+#include <vector>
 #include <map>
 #include <mutex>
 namespace edge {
 class DynamicIndex final:public Index {
- struct Record {std::array<float,128> raw;std::vector<uint8_t> code;bool deleted=false;};
+ struct Record {std::vector<float> raw;std::vector<uint8_t> code;bool deleted=false;};
  Config c_;std::unique_ptr<Index> base_;VectorCodec codec_;
  std::vector<int64_t> base_ids_;std::vector<uint8_t> deleted_;
  std::map<int64_t,Record> delta_;
@@ -18,7 +18,10 @@ class DynamicIndex final:public Index {
  void healthy()const;void writable()const;
  void persist(uint32_t,const std::vector<uint8_t>&);
  uint64_t base_fingerprint()const;
- size_t record_bytes()const {return 512+codec_.stride()+9;}
+ // WAL stores ID + raw floats. Snapshots also store a tombstone byte.
+ size_t insert_bytes()const {return sizeof(int64_t)+sizeof(float)*c_.dimension;}
+ size_t snapshot_row_bytes()const {return insert_bytes()+sizeof(uint8_t);}
+ size_t record_bytes()const {return snapshot_row_bytes()+codec_.stride();}
  bool base_contains(int64_t)const;
 public:
  explicit DynamicIndex(std::unique_ptr<Index>);

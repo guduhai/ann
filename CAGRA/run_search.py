@@ -33,6 +33,9 @@ def make_command(args, runtime):
     if n > available or (kind != 'float32' and n != available):
         raise ValueError('底库数量不匹配；量化编码的行数必须与图节点数一致')
     q_available, dimension = runtime.vector_shape(query)
+    # This legacy benchmark dispatches two fixed-size executables, unlike AnnEdge.
+    if dimension not in (96, 128):
+        raise ValueError('Standalone ann_query supports 96/128D. Use AnnEdge SDK for other dimensions.')
     if kind == "float32" and runtime.vector_shape(base)[1] != dimension:
         raise ValueError("底库与查询维度不一致")
     requested = args.queries if args.queries is not None else config.get('queries', 0)

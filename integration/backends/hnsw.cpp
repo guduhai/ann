@@ -52,13 +52,18 @@ class CodeIdSpace : public hnswlib::SpaceInterface<float> {
 namespace edge {
 class HnswBackend final:public edge::Index {
  Config c_;std::unique_ptr<ann_quantization::SearchScorer>scorer_;Context context_;
- hnswlib::L2Space space_{128};CodeIdSpace code_space_{context_};std::unique_ptr<::Index>index_;std::mutex mutex_;
+ hnswlib::L2Space space_{c_.dimension};CodeIdSpace code_space_{context_};std::unique_ptr<::Index>index_;std::mutex mutex_;
 public:
  explicit HnswBackend(const Config&c):c_(c){bool compact=c.kind!="exact";context_.compact=compact;
  index_=std::make_unique<::Index>(compact?static_cast<hnswlib::SpaceInterface<float>*>(&code_space_):&space_,c.graph);
- if(index_->getCurrentElementCount()!=c.count||index_->num_deleted_||index_->label_offset_-index_->offsetData_!=(compact?4:512))throw std::invalid_argument("HNSW shape/payload mismatch");
- context_.index=index_.get();if(compact){scorer_=std::make_unique<ann_quantization::SearchScorer>(c.kind,c.codes,c.model,c.count,c.code_size);context_.scorer=scorer_.get();for(uint32_t i=0;i<c.count;++i){uint32_t id;std::memcpy(&id,index_->getDataByInternalId(i),4);if(id!=i)throw std::invalid_argument("compact code ID mismatch");}}
- if(!compact){index_->fstdistfunc_=[](const void*a,const void*b,const void*)->float{return edge::hardware::l2(a,static_cast<const float*>(b),128);};}
+ if(index_->getCurrentElementCount()!=c.count||index_->num_deleted_||index_->label_offset_-index_->offsetData_!=(compact?sizeof(uint32_t):sizeof(float)*c.dimension))throw std::invalid_argument("HNSW shape/payload mismatch");
+ context_.index=index_.get();if(compact){scorer_=std::make_unique<ann_quantization::SearchScorer>(c.kind,c.codes,c.model,c.count,c.code_size,c.dimension);context_.scorer=scorer_.get();for(uint32_t i=0;i<c.count;++i){uint32_t id;std::memcpy(&id,index_->getDataByInternalId(i),4);if(id!=i)throw std::invalid_argument("compact code ID mismatch");}}
+ if (!compact) {
+  // hnswlib passes this instance's L2Space::dim_ as the distance parameter.
+  index_->fstdistfunc_=[](const void* a, const void* b, const void* param) {
+   return edge::hardware::l2(a, static_cast<const float*>(b), *static_cast<const size_t*>(param));
+  };
+ }
  index_->setEf(c.width);
  }
  std::vector<int64_t> labels()const override {

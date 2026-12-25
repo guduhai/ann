@@ -17,7 +17,7 @@
 | 日志与恢复 | WAL、双槽检查点、日志重放 |
 | SIMD | ARM64 自动使用 NEON，覆盖 exact/PCA 及对应增量评分 |
 
-当前适配输入为已构建的图、编码和模型，向量维度为 128。CAGRA 使用 CPU 图遍历。GPU/HVX 批量距离实验位于 integration/pi-gpu 和 integration/hvx，分别构建运行。
+当前适配输入为已构建的图、编码和模型，通过每个索引的 Config.dimension 设置向量维度，默认 128。CAGRA 使用 CPU 图遍历。GPU/HVX 批量距离实验位于 integration/pi-gpu 和 integration/hvx，分别构建运行。
 
 ## 目录
 
@@ -94,10 +94,10 @@
     auto adapter = std::make_unique<edge::HypervecEdge>(config);
     hypervec::Index& index = *adapter;
 
-    float query[128] = {};
+    std::vector<float> query(config.dimension);
     float distances[10];
     hypervec::idx_t labels[10];
-    index.Search(1, query, 10, distances, labels);
+    index.Search(1, query.data(), 10, distances, labels);
 
 配置要点：
 
@@ -105,19 +105,30 @@
 | --- | --- |
 | algorithm | HNSW、NSG、NSSG、VAMANA 或 CAGRA |
 | kind | exact、int8、pca、pq 或 local |
+| dimension | 单条向量维度 D，范围 1 至 65536，默认 128 |
 | count | 主索引向量条数 |
 | width | 搜索宽度，满足 10 ≤ width < count；查询 TopK ≤ width |
 | graph | 对应索引图文件 |
 | base | 非 HNSW 的 exact 数据；VAMANA 为 fbin，其余为 fvecs |
 | codes、model | 与图节点顺序一致的编码及模型目录 |
-| code_size | PCA 为 80、PQ 为 64、INT8 为 128、local 为 129 |
+| code_size | PQ 子空间数须整除 D。PCA 目标维数为 1 至 D。其余编码按 D 自动计算，可保留默认值 0 |
+
+每个索引的维度在加载时确定，同一进程可以同时持有不同维度的索引。Search、Add 和 AddWithIds 接收连续的 n × D 个 float，调用方需保证缓冲区足够大。旧 128 维快照和 WAL 可以继续读取。请为不同索引使用独立的 WAL 文件。
+
+| 数据集示例 | dimension | PQ 的 code_size | PCA 的 code_size 示例 |
+| --- | ---: | ---: | ---: |
+| SIFT1M | 128 | 64 | 80 |
+| DEEP1M | 96 | 48 | 80 |
+| 100 维向量 | 100 | 50 | 80 |
+
+若使用 HNSW 原始图生成配套文件，给 HNSW/src/export_compact_graph.py 和 HNSW/src/prepare_codes.py 传入相同的 --dimension。后者还支持 --pq-m 和 --pca-components。偶数维度默认每两个分量一个 PQ 子空间，奇数维度需明确指定 --pq-m。PCA 默认取 80 和 D 的较小值。CAGRA/prepare_codes.py 支持通过 --code-size 指定相应参数。独立实验的查询程序仍有各自的维度限制。
 
 HNSW 的压缩表示使用配套 compact 图。底库、图、编码和模型应保持相同的条数与节点顺序。
 
 ## 插入与删除
 
     hypervec::idx_t id = 10000;
-    index.AddWithIds(1, query, &id);
+    index.AddWithIds(1, query.data(), &id);
 
     hypervec::IDSelectorRange selected(id, id + 1);
     index.RemoveIds(selected);
@@ -133,7 +144,7 @@ max_delta_bytes 设置增量记录预算，默认 64 MiB。参数、ID、容量�
         edge::ReadIndex("/data/index.hypervec"));
 
     hypervec::Index& restored_index = *restored;
-    restored_index.Search(1, query, 10, distances, labels);
+    restored_index.Search(1, query.data(), 10, distances, labels);
 
 edge::save 同步写入并原子发布快照，目标路径需尚未存在。快照使用 EAN1 格式，支持已有 v1、v2、v3 文件。
 
@@ -161,7 +172,7 @@ edge::ReadIndex 和 edge::WriteIndex 同时提供文件路径、FILE 和 IOReade
 
     auto recovery = edge::recover_checkpoint(
         "/persistent/checkpoints", "/persistent/updates.wal");
-    recovery.index->Search(1, query, 10, distances, labels);
+    recovery.index->Search(1, query.data(), 10, distances, labels);
 
 日志父目录与检查点目录需预先创建。日志先持久化，再发布更新；同一日志仅允许一个活动写者。日志默认上限为 256 MiB，达到上限时拒绝继续写入。
 
@@ -181,7 +192,7 @@ ARM64 的 Auto 使用 NEON；Scalar 用于标量对照。通过 get_counters() �
     cmake --build artifacts/build/example -j3
     artifacts/build/example/customer_example integration/fixtures /tmp/new-index.hypervec
 
-最后一个参数为新的快照文件路径。示例依次调用查询、插入、删除、保存和加载。
+示例依次调用查询、插入、删除、保存和加载。快照文件路径必须是新路径，后面可追加维度参数。省略时使用 128。
 
 ## Python 工具环境
 

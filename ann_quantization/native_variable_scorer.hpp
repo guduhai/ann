@@ -10,23 +10,26 @@ namespace ann_quantization {
 class VariableScorer {
  public:
     VariableScorer(const std::string &kind, const std::string &prepared,
-                   const std::string &model_dir, uint32_t count, uint32_t size)
-        : kind_(kind), count_(count), size_(size) {
+                   const std::string &model_dir, uint32_t count, uint32_t size,
+                   uint32_t dimension = default_dimension)
+        : kind_(kind), count_(count), size_(size), dimension_(dimension) {
+        if (!dimension_ || dimension_ > 65536)
+            throw std::invalid_argument("Invalid vector dimension");
         if (kind == "pq") {
-            if (!size || size > 128 || 128 % size)
-                throw std::runtime_error("PQ size must divide 128");
-            width_ = 128 / size;
+            if (!size || size > dimension_ || dimension_ % size)
+                throw std::runtime_error("PQ size must divide dimension");
+            width_ = dimension_ / size;
             stride_ = size;
             codebooks_ = std::make_unique<MappedFile>(model_dir + "/codebooks.bin");
-            expect_size(codebooks_, 128 * 256 * 4);
+            expect_size(codebooks_, dimension_ * 256 * 4);
             lookup_.resize(size * 256);
         } else if (kind == "pca") {
-            if (!size || size > 128) throw std::runtime_error("PCA size must be 1..128");
+            if (!size || size > dimension_) throw std::runtime_error("PCA size must be 1..dimension");
             stride_ = size * 4;
             mean_ = std::make_unique<MappedFile>(model_dir + "/mean.bin");
             basis_ = std::make_unique<MappedFile>(model_dir + "/basis.bin");
-            expect_size(mean_, 128 * 4);
-            expect_size(basis_, 128 * size * 4);
+            expect_size(mean_, dimension_ * 4);
+            expect_size(basis_, size_t(dimension_) * size * 4);
             projected_.resize(size);
         } else {
             throw std::runtime_error("VariableScorer supports PQ/PCA only");
@@ -42,8 +45,8 @@ class VariableScorer {
             const float *projection = reinterpret_cast<const float *>(basis_->data());
             for (uint32_t j = 0; j < size_; ++j) {
                 float value = 0;
-                for (uint32_t d = 0; d < 128; ++d)
-                    value += (query[d] - mu[d]) * projection[d * size_ + j];
+                for (uint32_t d = 0; d < dimension_; ++d)
+                    value += (query[d] - mu[d]) * projection[size_t(d) * size_ + j];
                 projected_[j] = value;
             }
         } else {
@@ -82,7 +85,7 @@ class VariableScorer {
         if (file->size() != expected) throw std::runtime_error("Wrong variable codec model size");
     }
     std::string kind_;
-    uint32_t count_, size_, width_ = 0;
+    uint32_t count_, size_, dimension_, width_ = 0;
     size_t stride_ = 0;
     bool ready_ = false;
     std::unique_ptr<MappedFile> codes_, mean_, basis_, codebooks_;

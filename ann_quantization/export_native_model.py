@@ -47,13 +47,20 @@ def main() -> None:
     if recorded_hash != args.graph_sha256 or not manifest["search_only"] or manifest["graph_rebuilt"]:
         parser.error("Prepared code does not refer to the approved unchanged graph")
     count = manifest["vectors"]
-    if not isinstance(count, int) or not 0 < count <= 0xffffffff or manifest["dimension"] != 128:
-        parser.error("Expected positive vector count and dimension 128")
+    dimension = manifest["dimension"]
+    if not isinstance(count, int) or not 0 < count <= 0xffffffff:
+        parser.error("Expected positive vector count")
+    if not isinstance(dimension, int) or not 1 <= dimension <= 65536:
+        parser.error("Expected dimension in [1, 65536]")
     codes_path = args.prepared / "codes.npy"
     codes = np.load(codes_path, mmap_mode="r", allow_pickle=False)
     if len(codes) != count or codes.nbytes != manifest["codes_bytes"]:
         parser.error("Code count or byte size mismatch")
     codec = load_codec(args.prepared)
+    if codec.dimension != dimension or codec.kind != kind:
+        parser.error("Codec does not match the manifest")
+    if codes.shape != (count,) + codec.code_shape() or codes.dtype != codec.code_dtype():
+        parser.error("Code shape or data type does not match the model")
     arrays = codec.arrays()
     args.output.mkdir(parents=True)
     files = {}
@@ -63,6 +70,7 @@ def main() -> None:
         files[name] = {"bytes": path.stat().st_size, "sha256": sha256(path)}
     exported = {
         "kind": kind,
+        "dimension": dimension,
         "graph_sha256": recorded_hash,
         "source_codes_npy": str(codes_path.resolve()),
         "source_codes_npy_sha256": sha256(codes_path),

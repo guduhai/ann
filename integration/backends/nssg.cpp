@@ -22,7 +22,7 @@
 #include <vector>
 
 namespace {
-constexpr uint32_t D = 128, K = 10;
+constexpr uint32_t K = 10;
 
 uint32_t parse_uint(const char *value, const char *label) {
     const std::string text(value);
@@ -37,8 +37,8 @@ class Search {
  public:
     Search(const std::string &graph_path, const std::string &base_path,
            const std::string &kind, const std::string &prepared,
-           const std::string &model, uint32_t width, uint32_t code_size)
-        : graph_file_(graph_path), width_(width) {
+           const std::string &model, uint32_t width, uint32_t code_size, uint32_t dimension)
+        : graph_file_(graph_path), width_(width), dimension_(dimension) {
         if (graph_file_.size() % 4 || graph_file_.size() < 12)
             throw std::runtime_error("Invalid SSG graph size");
         words_ = reinterpret_cast<const uint32_t *>(graph_file_.data());
@@ -83,17 +83,17 @@ class Search {
         if (cursor != word_count) throw std::runtime_error("Trailing SSG graph data");
         if (kind == "exact") {
             base_file_ = std::make_unique<ann_quantization::MappedFile>(base_path);
-            if (base_file_->size() != static_cast<size_t>(count_) * (D + 1) * 4)
+            if (base_file_->size() != static_cast<size_t>(count_) * (dimension_ + 1) * 4)
                 throw std::runtime_error("Base count does not match graph");
             base_ = reinterpret_cast<const float *>(base_file_->data());
             for (uint32_t i = 0; i < count_; ++i)
-                if (reinterpret_cast<const uint32_t *>(base_)[static_cast<size_t>(i) * (D + 1)] != D)
+                if (reinterpret_cast<const uint32_t *>(base_)[static_cast<size_t>(i) * (dimension_ + 1)] != dimension_)
                     throw std::runtime_error("Invalid fvecs dimension");
             norms_.resize(count_);
             for (uint32_t i = 0; i < count_; ++i)
-                norms_[i] = edge::hardware::dot(vector(i), vector(i), D);
+                norms_[i] = edge::hardware::dot(vector(i), vector(i), dimension_);
         } else {
-            scorer_ = std::make_unique<ann_quantization::SearchScorer>(kind, prepared, model, count_, code_size);
+            scorer_ = std::make_unique<ann_quantization::SearchScorer>(kind, prepared, model, count_, code_size, dimension_);
         }
     }
 
@@ -105,7 +105,7 @@ class Search {
         if (scorer_) scorer_->prepare(query);
         auto score = [&](uint32_t id) {
             return scorer_ ? scorer_->score(id)
-                           : norms_[id] - 2.0f * edge::hardware::dot(vector(id), query, D);
+                           : norms_[id] - 2.0f * edge::hardware::dot(vector(id), query, dimension_);
         };
 
         std::vector<efanna2e::Neighbor> pool(width_ + 1);
@@ -147,7 +147,7 @@ class Search {
         std::vector<edge::Hit> result;
         for(uint32_t i=0;i<k;++i) {
           float value=pool[i].distance;
-          if(!scorer_) {value=0;const float*x=vector(pool[i].id);for(unsigned d=0;d<D;++d){float t=x[d]-query[d];value+=t*t;}}
+          if(!scorer_) {value=0;const float*x=vector(pool[i].id);for(unsigned d=0;d<dimension_;++d){float t=x[d]-query[d];value+=t*t;}}
           result.push_back({pool[i].id,value});
         }
         return result;
@@ -155,14 +155,14 @@ class Search {
 
  private:
     const float *vector(uint32_t id) const {
-        return base_ + static_cast<size_t>(id) * (D + 1) + 1;
+        return base_ + static_cast<size_t>(id) * (dimension_ + 1) + 1;
     }
 
     ann_quantization::MappedFile graph_file_;
     std::unique_ptr<ann_quantization::MappedFile> base_file_;
     const uint32_t *words_ = nullptr;
     const float *base_ = nullptr;
-    uint32_t width_, count_ = 0, max_degree_ = 0;
+    uint32_t width_, dimension_, count_ = 0, max_degree_ = 0;
     std::vector<uint32_t> entries_;
     std::vector<size_t> offsets_;
     std::vector<uint32_t> degrees_;
@@ -177,7 +177,7 @@ namespace edge {
 class NSSGBackend final:public Index {
  Config c_; Search impl_; std::mutex mutex_;
 public:
- explicit NSSGBackend(const Config&c):c_(c),impl_(c.graph,c.base,c.kind,c.codes,c.model,c.width,c.code_size){if(impl_.count()!=c.count)throw std::invalid_argument("count mismatch");}
+ explicit NSSGBackend(const Config&c):c_(c),impl_(c.graph,c.base,c.kind,c.codes,c.model,c.width,c.code_size,c.dimension){if(impl_.count()!=c.count)throw std::invalid_argument("count mismatch");}
  const Config&config()const override{return c_;}
  std::vector<Hit> search(const float*q,uint32_t k)override{validate_query(c_,q,k);std::lock_guard lock(mutex_);QueryRandom random(c_.seed);return impl_.run(q,k,random);}
 };

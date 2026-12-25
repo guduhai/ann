@@ -22,28 +22,35 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--index', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--dimension', type=int, default=128)
+    parser.add_argument('--pq-m', type=int, help='PQ subspaces, defaults to D/2 for even D')
+    parser.add_argument('--pca-components', type=int, help='defaults to min(80, D)')
     args = parser.parse_args()
+    d = args.dimension
+    m = args.pq_m if args.pq_m is not None else (d // 2 if d % 2 == 0 else 0)
+    p = args.pca_components if args.pca_components is not None else min(80, d)
+    if not 1 <= d <= 65536 or not 1 <= p <= d:
+        parser.error('Expected 1 <= PCA components <= dimension <= 65536')
+    if m <= 0 or d % m:
+        parser.error('Specify a positive --pq-m dividing dimension')
     if args.output.exists():
         parser.error('Use a new output directory; existing prepared models will not be overwritten.')
-    graph = HnswGraph(args.index)
-    if graph.dimension != 128 or graph.count < 256:
-        parser.error('Expected at least 256 vectors of dimension 128.')
+    graph = HnswGraph(args.index, dimension=d)
+    if graph.count < 256:
+        parser.error('Expected at least 256 vectors.')
     labels = graph.labels.astype(np.int64)
     if not np.array_equal(np.sort(labels), np.arange(graph.count)):
         raise ValueError('Graph labels must be a permutation of original dataset IDs.')
     with args.index.open('rb') as stream:
         graph_hash = hashlib.file_digest(stream, 'sha256').hexdigest()
-    plans = [('int8','int8',100000,{}), ('pq64','pq',8192,{'subspaces':64,'centroids':256,'iterations':10}),
-             ('pca80','pca',30000,{'components':128}), ('local','local',20000,{})]
+    plans = [('int8','int8',100000,{}), (f'pq{m}','pq',8192,{'subspaces':m,'centroids':256,'iterations':10}),
+             (f'pca{p}','pca',30000,{'components':p}), ('local','local',20000,{})]
     args.output.mkdir(parents=True)
     for name,kind,sample_count,options in plans:
-        codec = make_codec(kind,128,**options)
+        codec = make_codec(kind,d,**options)
         sample_count = min(sample_count, graph.count)
         ids = np.linspace(0,graph.count-1,sample_count,dtype=np.int32)
         codec.fit(np.asarray(graph.vectors[ids]))
-        if kind == 'pca':
-            codec.components = 80
-            codec.basis = np.ascontiguousarray(codec.basis[:,:80])
         directory = args.output/name
         save_codec(codec,directory)
         internal_dir=args.output/'hnsw-order'/name

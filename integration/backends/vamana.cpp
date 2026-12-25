@@ -64,11 +64,11 @@ struct FloatBin {
     MappedFile file;
     uint32_t count = 0, dimension = 0;
     const float *vectors = nullptr;
-    explicit FloatBin(const std::string &path) : file(path) {
+    explicit FloatBin(const std::string &path, uint32_t expected_dimension) : file(path) {
         if (file.size < 8) throw std::runtime_error("Short fbin: " + path);
         count = u32(file.bytes());
         dimension = u32(file.bytes() + 4);
-        if (dimension != 128 || file.size != 8ULL + 4ULL * count * dimension)
+        if (dimension != expected_dimension || file.size != 8ULL + 4ULL * count * dimension)
             throw std::runtime_error("Wrong fbin shape: " + path);
         vectors = reinterpret_cast<const float *>(file.bytes() + 8);
     }
@@ -110,12 +110,12 @@ struct Scorer {
     std::unique_ptr<ann_quantization::SearchScorer> codec;
     const float *query = nullptr;
     Scorer(const std::string &kind, const std::string &base_path,
-           const std::string &codes, const std::string &model, uint32_t size, uint32_t nodes) {
+           const std::string &codes, const std::string &model, uint32_t size, uint32_t nodes, uint32_t dimension) {
         if (kind == "exact") {
-            base = std::make_unique<FloatBin>(base_path);
+            base = std::make_unique<FloatBin>(base_path, dimension);
             if (base->count != nodes) throw std::runtime_error("Base count does not match graph");
         } else {
-            codec = std::make_unique<ann_quantization::SearchScorer>(kind, codes, model, nodes, size);
+            codec = std::make_unique<ann_quantization::SearchScorer>(kind, codes, model, nodes, size, dimension);
         }
     }
     void prepare(const float *q) {
@@ -125,7 +125,7 @@ struct Scorer {
     float score(uint32_t id) const {
         if (codec) return codec->score(id);
         const float *vector = base->row(id);
-        return edge::hardware::l2(vector,query,128);
+        return edge::hardware::l2(vector,query,base->dimension);
     }
 };
 
@@ -174,7 +174,7 @@ namespace edge {
 class VamanaBackend final:public Index {
  Config c_; Graph graph_; Scorer scorer_; Searcher search_; std::mutex mutex_;
 public:
- explicit VamanaBackend(const Config&c):c_(c),graph_(c.graph),scorer_(c.kind,c.base,c.codes,c.model,c.code_size,c.count),search_(graph_,scorer_,c.width){if(graph_.count!=c.count)throw std::invalid_argument("count mismatch");}
+ explicit VamanaBackend(const Config&c):c_(c),graph_(c.graph),scorer_(c.kind,c.base,c.codes,c.model,c.code_size,c.count,c.dimension),search_(graph_,scorer_,c.width){if(graph_.count!=c.count)throw std::invalid_argument("count mismatch");}
  const Config& config()const override{return c_;}
  std::vector<Hit> search(const float*q,uint32_t k)override{validate_query(c_,q,k);std::lock_guard lock(mutex_);auto ids=search_.search(q,c_.width,k);std::vector<Hit>hits;for(auto id:ids)hits.push_back({id,scorer_.score(id)});return hits;}
 };

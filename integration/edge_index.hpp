@@ -6,6 +6,8 @@
 #include <functional>
 #include <stdexcept>
 namespace edge {
+// Same limit as the vector file reader. One immutable dimension per index.
+inline constexpr uint32_t max_dimension = 65536;
 struct Config {
  std::string algorithm,kind="exact",graph,base,codes,model;
  uint32_t dimension=128,count=0,width=50,code_size=0,seed=1;

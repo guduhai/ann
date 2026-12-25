@@ -1,9 +1,6 @@
 #include "common.hpp"
 #include "io.h"
 #include "native_search_scorer.hpp"
-#ifndef ANN_DIM
-#define ANN_DIM 128
-#endif
 #include <algorithm>
 #include <chrono>
 #include <iomanip>
@@ -48,9 +45,9 @@ namespace edge {
 class CagraBackend final:public Index {
  Config c_; Graph g; Matrix base{};std::unique_ptr<ann_quantization::SearchScorer>scorer;
  std::vector<uint32_t>seen;uint32_t epoch=0,L;std::vector<Cand>pool;std::mutex mutex_;
- float score(uint32_t id,const float*q){if(scorer)return scorer->score(id);return edge::hardware::l2(&base.data[size_t(id)*128],q,128);}
+ float score(uint32_t id,const float*q){if(scorer)return scorer->score(id);return edge::hardware::l2(&base.data[size_t(id)*c_.dimension],q,c_.dimension);}
 public:
- explicit CagraBackend(const Config&c):c_(c),g(c.graph,c.count),seen(c.count),L(c.width){if(c.kind=="exact"){base=read_vectors(c.base);need(base.n==c.count&&base.d==128,"base mismatch");}else scorer=std::make_unique<ann_quantization::SearchScorer>(c.kind,c.codes,c.model,c.count,c.code_size);pool.reserve(L+1);}
+ explicit CagraBackend(const Config&c):c_(c),g(c.graph,c.count),seen(c.count),L(c.width){if(c.kind=="exact"){base=read_vectors(c.base);need(base.n==c.count&&base.d==c.dimension,"base mismatch");}else scorer=std::make_unique<ann_quantization::SearchScorer>(c.kind,c.codes,c.model,c.count,c.code_size,c.dimension);pool.reserve(L+1);}
  const Config&config()const override{return c_;}
  std::vector<Hit>search(const float*q,uint32_t k)override{
  validate_query(c_,q,k);std::lock_guard lock(mutex_);uint32_t n=c_.count;

@@ -23,7 +23,7 @@ HypervecEdge* ReadIndex(hypervec::IOReader*f,int flags){
  if(flags)throw std::invalid_argument("edge IO flags unsupported");
  if(get<uint32_t>(f)!=0x314e4145)throw std::runtime_error("not an EAN1 snapshot; use HyperVector reader for native indexes");
  int d=get<int>(f);auto n=get<hypervec::idx_t>(f);get<hypervec::idx_t>(f);get<hypervec::idx_t>(f);bool trained=get<bool>(f);int metric=get<int>(f);
- if(d!=128||n<0||!trained||metric!=hypervec::kMetricL2)throw std::runtime_error("invalid edge header");
+ if(d<=0||uint32_t(d)>max_dimension||n<0||!trained||metric!=hypervec::kMetricL2)throw std::runtime_error("invalid edge header");
  std::unique_ptr<HypervecEdge> idx(HypervecEdge::read_body(f));
  if(idx->d!=d||idx->n_total!=n)throw std::runtime_error("edge header mismatch");return idx.release();
 }

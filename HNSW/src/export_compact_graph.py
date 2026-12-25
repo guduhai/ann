@@ -31,7 +31,9 @@ def read_exact(stream, size):
     return value
 
 
-def export(source, target, expected_hash):
+def export(source, target, expected_hash, dimension=128):
+    if not 1 <= dimension <= 65536:
+        raise ValueError("Expected dimension in [1, 65536]")
     source_hash = sha256(source)
     if source_hash != expected_hash:
         raise ValueError("Source graph does not match the prepared codec manifest")
@@ -43,7 +45,7 @@ def export(source, target, expected_hash):
         offset, capacity, count, stride, labels, vectors = header[:6]
         max_m, max_m0 = header[8:10]
         if (offset != 0 or count < 10 or capacity != count or
-                vectors != 4 + max_m0 * 4 or labels != vectors + 128 * 4 or
+                vectors != 4 + max_m0 * 4 or labels != vectors + dimension * 4 or
                 stride != labels + 8 or max_m0 != 2 * max_m):
             raise ValueError("Unsupported original hnswlib layout")
         compact_stride = vectors + 4 + 8
@@ -97,7 +99,7 @@ def export(source, target, expected_hash):
     report = {
         "source": str(source), "source_sha256": source_hash,
         "output": str(target), "output_sha256": sha256(target),
-        "nodes": count, "M": header[10], "ef_construction": header[12],
+        "dimension": dimension, "nodes": count, "M": header[10], "ef_construction": header[12],
         "entry": header[7], "max_level": header[6],
         "source_bytes": source.stat().st_size, "compact_bytes": target.stat().st_size,
         "original_vector_bytes_in_compact": 0,
@@ -116,5 +118,6 @@ if __name__ == "__main__":
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--expected-sha256", required=True)
+    parser.add_argument("--dimension", type=int, default=128)
     args = parser.parse_args()
-    export(args.source, args.output, args.expected_sha256)
+    export(args.source, args.output, args.expected_sha256, args.dimension)

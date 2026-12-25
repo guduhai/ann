@@ -44,6 +44,7 @@ HYPERVECTOR_LINK_LIBRARIES传递HyperVector的实际链接依赖；使用其他�
     edge::Config config;
     config.algorithm = "HNSW";
     config.kind = "exact";
+    config.dimension = 128;
     config.count = 320;
     config.width = 50;
     config.graph = "/data/HNSW.graph";
@@ -51,12 +52,16 @@ HYPERVECTOR_LINK_LIBRARIES传递HyperVector的实际链接依赖；使用其他�
     auto adapter = std::make_unique<edge::HypervecEdge>(config);
     hypervec::Index& index = *adapter;
 
-    float query[128] = {};
+    std::vector<float> query(config.dimension);
     float distances[10];
     hypervec::idx_t labels[10];
-    index.Search(1, query, 10, distances, labels);
+    index.Search(1, query.data(), 10, distances, labels);
 
-输入为预先构建的图、编码和模型，当前维度128。动态接口为Add、AddWithIds、RemoveIds、Reset。完整调用示例见example/main.cpp。
+每个索引使用独立的 config.dimension，范围 1 至 65536，默认 128。可在同一进程中同时加载不同维度的索引。示例程序支持在快照路径后追加维度参数，示例图需包含 320 个节点。
+
+输入为预先构建的图、编码和模型。请确保这些文件来自同一底库且节点顺序对应。查询和插入的缓冲区必须包含连续的 n × dimension 个 float。PQ 的 code_size 为正数且整除 dimension，例如 96 维取 48、128 维取 64。PCA 的 code_size 为目标维度，范围从 1 到原始维度。其他类型可使用默认值。每个索引单独使用对应的快照和 WAL。
+
+动态接口为Add、AddWithIds、RemoveIds、Reset。完整调用示例见example/main.cpp。
 
 适配索引使用edge::save和edge::ReadIndex持久化；WAL恢复接口见recovery_store.hpp。HyperVector原生索引继续使用其原生读写接口。
 
